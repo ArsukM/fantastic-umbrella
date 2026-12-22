@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>OIIA Touchpad</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #111;
+      overflow: hidden;
+      user-select: none;
+    }
+    img {
+      width: 300px;
+      transition: transform 0.05s linear;
+      pointer-events: none;
+    }
+    #hint {
+      position: fixed;
+      bottom: 20px;
+      color: #666;
+      font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <img id="cat" src="1.png" alt="OIIA Cat">
+  <div id="hint">Кликните в любом месте, чтобы включить звук, и водите по трекпаду</div>
+  <audio id="sound" src="2.mp3" loop></audio>
+
+  <script>
+    const cat = document.getElementById('cat');
+    const sound = document.getElementById('sound');
+    let angle = 0;
+    let speed = 0;
+    let lastX = null;
+    let lastY = null;
+    let unlocked = false;
+
+    window.addEventListener('click', () => {
+      unlocked = true;
+      const hint = document.getElementById('hint');
+      if (hint) hint.remove();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (lastX !== null) {
+        const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
+        speed = Math.min(speed + dist * 0.4, 45);
+      }
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    function animate() {
+      if (speed > 0.2) {
+        angle = (angle + speed) % 360;
+        cat.style.transform = `rotate(${angle}deg) scale(${1 + speed / 150})`;
+        if (unlocked) {
+          sound.playbackRate = Math.min(Math.max(0.6 + speed / 20, 0.5), 2.5);
+          if (sound.paused) sound.play();
+        }
+        speed *= 0.94;
+      } else {
+        speed = 0;
+        if (!sound.paused) sound.pause();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
